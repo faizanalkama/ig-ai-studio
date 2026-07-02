@@ -1,7 +1,7 @@
-import Anthropic from "@anthropic-ai/sdk";
+import Groq from "groq-sdk";
 import { auth } from "@clerk/nextjs/server";
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 export async function POST(req: Request) {
   const { userId } = await auth();
@@ -20,14 +20,13 @@ Tone: ${tone}
 Return ONLY strict JSON, no markdown fences, with keys:
 { "caption": string, "hashtags": string[] }`;
 
-  const msg = await anthropic.messages.create({
-    model: "claude-sonnet-5",
-    max_tokens: 500,
+  const completion = await groq.chat.completions.create({
+    model: "openai/gpt-oss-120b",
     messages: [{ role: "user", content: prompt }],
+    reasoning_effort: "low",
   });
 
-  const block = msg.content.find((c) => c.type === "text");
-  const text = block && "text" in block ? block.text : "{}";
+  const text = completion.choices[0]?.message?.content ?? "{}";
   const clean = text.replace(/```json|```/g, "").trim();
 
   try {
