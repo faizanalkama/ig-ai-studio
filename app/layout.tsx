@@ -37,6 +37,9 @@ export default function RootLayout({
             </Show>
           </header>
           <main className="max-w-3xl mx-auto px-6 py-10">{children}</main>
+          <p className="text-center text-sm text-gray-500 py-4">
+  Developed by Alkama
+</p>
         </body>
       </html>
     </ClerkProvider>
